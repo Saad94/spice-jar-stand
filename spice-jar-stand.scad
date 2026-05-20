@@ -97,8 +97,8 @@ module single_pocket() {
 
         // Additional cut to remove upper portion of front outer wall
         // This extends backward from pocket edge to cut the wall material
-        translate([0, -wall_thickness, front_wall_z]) {
-            cube([pocket_width, wall_thickness + 0.1, pocket_depth_back - pocket_depth_front + 1]);
+        translate([0, -(wall_thickness + edge_fillet_radius), front_wall_z]) {
+            cube([pocket_width, wall_thickness + edge_fillet_radius + 0.1, pocket_depth_back - pocket_depth_front + 1]);
         }
     }
 }
