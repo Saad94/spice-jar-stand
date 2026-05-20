@@ -1,4 +1,4 @@
-// Spice Jar Stand - Single Row Prototype
+// Spice Jar Stand - Multi-Tier Design
 // 2026-05-19
 //
 // USAGE:
@@ -38,6 +38,8 @@ jars_per_row = 11;
 jar_spacing = 0.5 * 25.4;      // 12.7 mm (0.5") between jars
 back_wall_extension = 1.5 * 25.4; // 38.1 mm (1.5") extra depth on back
 side_extension = 0.7 * 25.4;   // 17.78 mm (0.7") extra on each side
+num_rows = 3;                  // Number of tiered rows
+row_height_offset = 1.5 * 25.4; // 38.1 mm (1.5") elevation between rows
 
 // Calculated dimensions
 pocket_width = jar_width + (2 * fit_clearance);  // 63.5 mm
@@ -45,7 +47,8 @@ pocket_depth_dim = jar_depth + (2 * fit_clearance); // 63.5 mm
 
 // Overall base dimensions
 base_width = (jars_per_row * pocket_width) + ((jars_per_row - 1) * jar_spacing) + (2 * wall_thickness) + (2 * side_extension);
-base_depth = pocket_depth_dim + wall_thickness + back_wall_extension;
+base_depth = (num_rows * pocket_depth_dim) + wall_thickness + back_wall_extension;
+total_height = base_height + ((num_rows - 1) * row_height_offset);
 
 // Rendering quality
 $fn = 128; // High quality for final render
@@ -59,20 +62,27 @@ module base_block() {
     cube([base_width, base_depth, base_height]);
 }
 
-// Create base with rounded top edges
+// Create stepped/tiered base with rounded top edges
 module rounded_base() {
-    // Minkowski with a sphere rounds edges while translate keeps bottom flat
-    // Reduced cube dimensions and vertical offset ensure only top edges are rounded
-
+    // Create a stepped base where each tier is at a different height
     translate([0, 0, edge_fillet_radius]) {
         minkowski() {
-            // Base block slightly smaller to accommodate rounding
-            cube([
-                base_width - (2 * edge_fillet_radius),
-                base_depth - (2 * edge_fillet_radius),
-                base_height - edge_fillet_radius
-            ]);
-
+            union() {
+                for (row = [0 : num_rows - 1]) {
+                    // Each tier is a separate block at increasing height
+                    translate([
+                        0,
+                        row * pocket_depth_dim,
+                        row * row_height_offset
+                    ]) {
+                        cube([
+                            base_width - (2 * edge_fillet_radius),
+                            pocket_depth_dim + wall_thickness + (row == num_rows - 1 ? back_wall_extension : 0),
+                            base_height - edge_fillet_radius
+                        ]);
+                    }
+                }
+            }
             // Sphere for rounding (creates fillet)
             sphere(r = edge_fillet_radius);
         }
@@ -106,16 +116,20 @@ module single_pocket() {
     }
 }
 
-// Create a row of pockets positioned correctly
-module pocket_row() {
-    for (i = [0 : jars_per_row - 1]) {
-        // Each pocket starts after: side_extension + wall + (i * (pocket_width + spacing))
-        x_pos = side_extension + wall_thickness + (i * (pocket_width + jar_spacing));
-        y_pos = wall_thickness;
-        z_pos = edge_fillet_radius;  // Match the rounded_base vertical offset
+// Create all tiered rows of pockets
+module pocket_rows() {
+    for (row = [0 : num_rows - 1]) {
+        for (i = [0 : jars_per_row - 1]) {
+            // Each pocket starts after: side_extension + wall + (i * (pocket_width + spacing))
+            x_pos = side_extension + wall_thickness + (i * (pocket_width + jar_spacing));
+            // Each row is positioned further back
+            y_pos = wall_thickness + (row * pocket_depth_dim);
+            // Each row is elevated higher
+            z_pos = edge_fillet_radius + (row * row_height_offset);
 
-        translate([x_pos, y_pos, z_pos]) {
-            single_pocket();
+            translate([x_pos, y_pos, z_pos]) {
+                single_pocket();
+            }
         }
     }
 }
@@ -127,5 +141,5 @@ module pocket_row() {
 // Final stand - base with pockets carved out
 difference() {
     rounded_base();
-    pocket_row();
+    pocket_rows();
 }
