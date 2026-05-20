@@ -98,7 +98,7 @@ module pocket_row() {
         // Each pocket starts after: wall + (i * (pocket_width + wall))
         x_pos = wall_thickness + (i * (pocket_width + wall_thickness));
         y_pos = wall_thickness;
-        z_pos = 0;
+        z_pos = edge_fillet_radius;  // Match the rounded_base vertical offset
 
         translate([x_pos, y_pos, z_pos]) {
             single_pocket();
