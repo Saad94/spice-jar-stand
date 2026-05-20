@@ -78,29 +78,27 @@ module rounded_base() {
 
 // Create a single jar pocket (volume to be subtracted from base)
 module single_pocket() {
-    // Pocket with lower front wall and taller back wall
-    // Front half is shallower, back half is deeper
+    // Uniform pocket interior with lower front outer wall
 
     floor_z = base_height - pocket_floor_depth;
     front_wall_z = base_height - pocket_depth_front;
     back_wall_z = base_height - pocket_depth_back;
 
-    front_depth = pocket_depth_dim * 0.3;  // Front 30% of pocket
-
     union() {
-        // Floor recess (deepest part where jar sits)
+        // Main uniform pocket (where jar sits - uniform depth throughout)
         translate([0, 0, floor_z]) {
             cube([pocket_width, pocket_depth_dim, pocket_floor_depth + 1]);
         }
 
-        // Front section (0.5" deep from top - lower wall)
-        translate([0, 0, front_wall_z]) {
-            cube([pocket_width, front_depth, pocket_depth_front + 1]);
+        // Cut back wall to full depth (2")
+        translate([0, 0, back_wall_z]) {
+            cube([pocket_width, pocket_depth_dim, pocket_depth_back + 1]);
         }
 
-        // Back section (2" deep from top - taller wall)
-        translate([0, front_depth, back_wall_z]) {
-            cube([pocket_width, pocket_depth_dim - front_depth, pocket_depth_back + 1]);
+        // Extra cut at front outer edge to lower the front wall (0.5")
+        // This cuts more material from the front wall area only
+        translate([0, 0, front_wall_z]) {
+            cube([pocket_width, wall_thickness * 3, base_height - front_wall_z + 1]);
         }
     }
 }
