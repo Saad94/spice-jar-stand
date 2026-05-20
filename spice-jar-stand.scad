@@ -1,5 +1,17 @@
 // Spice Jar Stand - Single Row Prototype
 // 2026-05-19
+//
+// USAGE:
+//   1. Open in OpenSCAD
+//   2. Press F5 for quick preview (faster)
+//   3. Press F6 for full render (required before STL export)
+//   4. Export STL: File → Export → Export as STL
+//
+// CUSTOMIZATION:
+//   - Adjust parameters below to fit different jar sizes
+//   - Increase $fn to 128 or higher for smoother curves in final export
+//   - Test print single pocket first if unsure about fit
+//
 
 // ============================================
 // PARAMETERS - All dimensions in millimeters
@@ -33,7 +45,7 @@ base_width = (jars_per_row * pocket_width) + ((jars_per_row + 1) * wall_thicknes
 base_depth = pocket_depth_dim + (2 * wall_thickness);
 
 // Rendering quality
-$fn = 64; // Smooth curves (increase to 128 for final render)
+$fn = 128; // High quality for final render
 
 // ============================================
 // MODULES
