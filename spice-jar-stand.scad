@@ -25,7 +25,7 @@ jar_height = 5 * 25.4;         // 127 mm
 // Base dimensions
 base_height = 2 * 25.4;        // 50.8 mm
 pocket_depth_back = 2 * 25.4;  // 50.8 mm (back and sides)
-pocket_depth_front = 1 * 25.4; // 25.4 mm (front lip)
+pocket_depth_front = 0.5 * 25.4; // 12.7 mm (front lip - half height)
 pocket_floor_depth = 0.875 * 25.4; // 22.225 mm (jar sits down)
 
 // Tolerances and structure
