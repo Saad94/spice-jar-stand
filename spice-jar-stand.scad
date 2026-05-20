@@ -66,40 +66,27 @@ module rounded_base() {
 
 // Create a single jar pocket (volume to be subtracted from base)
 module single_pocket() {
-    // This creates a pocket with:
-    // - Front wall: 1" tall (pocket_depth_front)
-    // - Back/side walls: 2" tall (pocket_depth_back)
-    // - Floor: sits pocket_floor_depth below top surface
+    // Pocket consists of three overlapping volumes that together
+    // create the complete pocket shape with varying wall heights
 
     floor_z = base_height - pocket_floor_depth;
     front_wall_z = base_height - pocket_depth_front;
     back_wall_z = base_height - pocket_depth_back;
 
-    // Create the pocket as a single polyhedron-like shape
-    // using hull to create smooth transitions
     union() {
-        // Main pocket volume - from floor to top
+        // Floor recess (deepest part where jar sits)
         translate([0, 0, floor_z]) {
             cube([pocket_width, pocket_depth_dim, pocket_floor_depth + 1]);
         }
 
-        // Front opening (shorter wall - 1")
+        // Front section (1" deep from top)
         translate([0, 0, front_wall_z]) {
-            cube([pocket_width, wall_thickness + 1, pocket_depth_front + 1]);
+            cube([pocket_width, pocket_depth_dim, pocket_depth_front + 1]);
         }
 
-        // Back wall (taller - 2")
-        translate([0, pocket_depth_dim - wall_thickness - 1, back_wall_z]) {
-            cube([pocket_width, wall_thickness + 1, pocket_depth_back + 1]);
-        }
-
-        // Side walls (taller - 2")
+        // Back section (2" deep from top)
         translate([0, 0, back_wall_z]) {
-            cube([wall_thickness + 1, pocket_depth_dim, pocket_depth_back + 1]);
-        }
-
-        translate([pocket_width - wall_thickness - 1, 0, back_wall_z]) {
-            cube([wall_thickness + 1, pocket_depth_dim, pocket_depth_back + 1]);
+            cube([pocket_width, pocket_depth_dim, pocket_depth_back + 1]);
         }
     }
 }
