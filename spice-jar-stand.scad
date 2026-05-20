@@ -35,13 +35,14 @@ edge_fillet_radius = 2.5;      // 2.5 mm rounded edges
 
 // Configuration
 jars_per_row = 5;
+jar_spacing = 1.5 * 25.4;      // 38.1 mm (1.5") between jars
 
 // Calculated dimensions
 pocket_width = jar_width + (2 * fit_clearance);  // 63.5 mm
 pocket_depth_dim = jar_depth + (2 * fit_clearance); // 63.5 mm
 
 // Overall base dimensions
-base_width = (jars_per_row * pocket_width) + ((jars_per_row + 1) * wall_thickness);
+base_width = (jars_per_row * pocket_width) + ((jars_per_row - 1) * jar_spacing) + (2 * wall_thickness);
 base_depth = pocket_depth_dim + (2 * wall_thickness);
 
 // Rendering quality
@@ -106,8 +107,8 @@ module single_pocket() {
 // Create a row of pockets positioned correctly
 module pocket_row() {
     for (i = [0 : jars_per_row - 1]) {
-        // Each pocket starts after: wall + (i * (pocket_width + wall))
-        x_pos = wall_thickness + (i * (pocket_width + wall_thickness));
+        // Each pocket starts after: wall + (i * (pocket_width + spacing))
+        x_pos = wall_thickness + (i * (pocket_width + jar_spacing));
         y_pos = wall_thickness;
         z_pos = edge_fillet_radius;  // Match the rounded_base vertical offset
 
