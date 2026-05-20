@@ -92,6 +92,20 @@ module single_pocket() {
     }
 }
 
+// Create a row of pockets positioned correctly
+module pocket_row() {
+    for (i = [0 : jars_per_row - 1]) {
+        // Each pocket starts after: wall + (i * (pocket_width + wall))
+        x_pos = wall_thickness + (i * (pocket_width + wall_thickness));
+        y_pos = wall_thickness;
+        z_pos = 0;
+
+        translate([x_pos, y_pos, z_pos]) {
+            single_pocket();
+        }
+    }
+}
+
 // ============================================
 // MAIN ASSEMBLY
 // ============================================
