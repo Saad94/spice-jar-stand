@@ -46,8 +46,8 @@ module base_block() {
 
 // Create base with rounded top edges
 module rounded_base() {
-    // We'll use hull and offset to round just the top edges
-    // This is more controlled than minkowski for selective rounding
+    // Minkowski with a sphere rounds edges while translate keeps bottom flat
+    // Reduced cube dimensions and vertical offset ensure only top edges are rounded
 
     translate([0, 0, edge_fillet_radius]) {
         minkowski() {
