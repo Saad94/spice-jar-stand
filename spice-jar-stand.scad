@@ -110,4 +110,8 @@ module pocket_row() {
 // MAIN ASSEMBLY
 // ============================================
 
-rounded_base();
+// Final stand - base with pockets carved out
+difference() {
+    rounded_base();
+    pocket_row();
+}
