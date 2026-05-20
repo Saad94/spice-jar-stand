@@ -44,8 +44,28 @@ module base_block() {
     cube([base_width, base_depth, base_height]);
 }
 
+// Create base with rounded top edges
+module rounded_base() {
+    // We'll use hull and offset to round just the top edges
+    // This is more controlled than minkowski for selective rounding
+
+    translate([0, 0, edge_fillet_radius]) {
+        minkowski() {
+            // Base block slightly smaller to accommodate rounding
+            cube([
+                base_width - (2 * edge_fillet_radius),
+                base_depth - (2 * edge_fillet_radius),
+                base_height - edge_fillet_radius
+            ]);
+
+            // Sphere for rounding (creates fillet)
+            sphere(r = edge_fillet_radius);
+        }
+    }
+}
+
 // ============================================
 // MAIN ASSEMBLY
 // ============================================
 
-base_block();
+rounded_base();
