@@ -66,28 +66,40 @@ module rounded_base() {
 
 // Create a single jar pocket (volume to be subtracted from base)
 module single_pocket() {
-    // Pocket consists of two parts:
-    // 1. Upper pocket (full width, varying depths front-to-back)
-    // 2. Lower recess (where jar actually sits)
+    // This creates a pocket with:
+    // - Front wall: 1" tall (pocket_depth_front)
+    // - Back/side walls: 2" tall (pocket_depth_back)
+    // - Floor: sits pocket_floor_depth below top surface
 
-    pocket_start_depth = base_height - pocket_depth_front;
-    pocket_back_start = base_height - pocket_depth_back;
-    floor_height = base_height - pocket_floor_depth;
+    floor_z = base_height - pocket_floor_depth;
+    front_wall_z = base_height - pocket_depth_front;
+    back_wall_z = base_height - pocket_depth_back;
 
+    // Create the pocket as a single polyhedron-like shape
+    // using hull to create smooth transitions
     union() {
-        // Front section (1" deep from top)
-        translate([0, 0, pocket_start_depth]) {
-            cube([pocket_width, pocket_depth_dim, pocket_depth_front + 1]); // +1 for clean boolean
+        // Main pocket volume - from floor to top
+        translate([0, 0, floor_z]) {
+            cube([pocket_width, pocket_depth_dim, pocket_floor_depth + 1]);
         }
 
-        // Back section (2" deep from top)
-        translate([0, 0, pocket_back_start]) {
-            cube([pocket_width, pocket_depth_dim, pocket_depth_back + 1]); // +1 for clean boolean
+        // Front opening (shorter wall - 1")
+        translate([0, 0, front_wall_z]) {
+            cube([pocket_width, wall_thickness + 1, pocket_depth_front + 1]);
         }
 
-        // Floor recess (where jar sits - carved deeper)
-        translate([0, 0, 0]) {
-            cube([pocket_width, pocket_depth_dim, floor_height + 1]); // +1 for clean boolean
+        // Back wall (taller - 2")
+        translate([0, pocket_depth_dim - wall_thickness - 1, back_wall_z]) {
+            cube([pocket_width, wall_thickness + 1, pocket_depth_back + 1]);
+        }
+
+        // Side walls (taller - 2")
+        translate([0, 0, back_wall_z]) {
+            cube([wall_thickness + 1, pocket_depth_dim, pocket_depth_back + 1]);
+        }
+
+        translate([pocket_width - wall_thickness - 1, 0, back_wall_z]) {
+            cube([wall_thickness + 1, pocket_depth_dim, pocket_depth_back + 1]);
         }
     }
 }
