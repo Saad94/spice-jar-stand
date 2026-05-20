@@ -1,0 +1,15 @@
+# OpenSCAD generated files
+*.stl
+*.off
+*.amf
+*.3mf
+
+# OpenSCAD backup files
+*~
+*.backup
+
+# macOS
+.DS_Store
+
+# Superpowers
+.superpowers/
