@@ -36,8 +36,16 @@ base_depth = pocket_depth_dim + (2 * wall_thickness);
 $fn = 64; // Smooth curves (increase to 128 for final render)
 
 // ============================================
+// MODULES
+// ============================================
+
+// Create solid base block
+module base_block() {
+    cube([base_width, base_depth, base_height]);
+}
+
+// ============================================
 // MAIN ASSEMBLY
 // ============================================
 
-// Placeholder for now - we'll build this up
-cube([10, 10, 10]);
+base_block();
