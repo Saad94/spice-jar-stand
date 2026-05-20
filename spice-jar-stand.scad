@@ -78,12 +78,14 @@ module rounded_base() {
 
 // Create a single jar pocket (volume to be subtracted from base)
 module single_pocket() {
-    // Pocket consists of three overlapping volumes that together
-    // create the complete pocket shape with varying wall heights
+    // Pocket with lower front wall and taller back wall
+    // Front half is shallower, back half is deeper
 
     floor_z = base_height - pocket_floor_depth;
     front_wall_z = base_height - pocket_depth_front;
     back_wall_z = base_height - pocket_depth_back;
+
+    front_depth = pocket_depth_dim * 0.3;  // Front 30% of pocket
 
     union() {
         // Floor recess (deepest part where jar sits)
@@ -91,14 +93,14 @@ module single_pocket() {
             cube([pocket_width, pocket_depth_dim, pocket_floor_depth + 1]);
         }
 
-        // Front section (1" deep from top)
+        // Front section (0.5" deep from top - lower wall)
         translate([0, 0, front_wall_z]) {
-            cube([pocket_width, pocket_depth_dim, pocket_depth_front + 1]);
+            cube([pocket_width, front_depth, pocket_depth_front + 1]);
         }
 
-        // Back section (2" deep from top)
-        translate([0, 0, back_wall_z]) {
-            cube([pocket_width, pocket_depth_dim, pocket_depth_back + 1]);
+        // Back section (2" deep from top - taller wall)
+        translate([0, front_depth, back_wall_z]) {
+            cube([pocket_width, pocket_depth_dim - front_depth, pocket_depth_back + 1]);
         }
     }
 }
