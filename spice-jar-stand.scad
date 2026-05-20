@@ -64,6 +64,34 @@ module rounded_base() {
     }
 }
 
+// Create a single jar pocket (volume to be subtracted from base)
+module single_pocket() {
+    // Pocket consists of two parts:
+    // 1. Upper pocket (full width, varying depths front-to-back)
+    // 2. Lower recess (where jar actually sits)
+
+    pocket_start_depth = base_height - pocket_depth_front;
+    pocket_back_start = base_height - pocket_depth_back;
+    floor_height = base_height - pocket_floor_depth;
+
+    union() {
+        // Front section (1" deep from top)
+        translate([0, 0, pocket_start_depth]) {
+            cube([pocket_width, pocket_depth_dim, pocket_depth_front + 1]); // +1 for clean boolean
+        }
+
+        // Back section (2" deep from top)
+        translate([0, 0, pocket_back_start]) {
+            cube([pocket_width, pocket_depth_dim, pocket_depth_back + 1]); // +1 for clean boolean
+        }
+
+        // Floor recess (where jar sits - carved deeper)
+        translate([0, 0, 0]) {
+            cube([pocket_width, pocket_depth_dim, floor_height + 1]); // +1 for clean boolean
+        }
+    }
+}
+
 // ============================================
 // MAIN ASSEMBLY
 // ============================================
