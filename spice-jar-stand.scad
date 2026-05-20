@@ -34,10 +34,10 @@ wall_thickness = 4;            // 4 mm walls
 edge_fillet_radius = 2.5;      // 2.5 mm rounded edges
 
 // Configuration
-jars_per_row = 5;
-jar_spacing = 1.5 * 25.4;      // 38.1 mm (1.5") between jars
+jars_per_row = 11;
+jar_spacing = 0.5 * 25.4;      // 12.7 mm (0.5") between jars
 back_wall_extension = 1.5 * 25.4; // 38.1 mm (1.5") extra depth on back
-side_extension = 0.75 * 25.4;  // 19.05 mm (0.75") extra on each side
+side_extension = 0.7 * 25.4;   // 17.78 mm (0.7") extra on each side
 
 // Calculated dimensions
 pocket_width = jar_width + (2 * fit_clearance);  // 63.5 mm
