@@ -23,21 +23,22 @@ jar_depth = 2.375 * 25.4;      // 60.325 mm
 jar_height = 5 * 25.4;         // 127 mm
 
 // Base dimensions
-base_height = 2 * 25.4;        // 50.8 mm
-pocket_depth_back = 2 * 25.4;  // 50.8 mm (back and sides)
-pocket_depth_front = 1 * 25.4; // 25.4 mm (front wall is 1" tall)
+base_height = 1 * 25.4;        // 50.8 mm
+pocket_depth_back = 1 * 25.4;  // 50.8 mm (back and sides)
+pocket_depth_front = 0.5 * 25.4; // 25.4 mm (front wall is 1" tall)
 pocket_floor_depth = 0.875 * 25.4; // 22.225 mm (jar sits down)
 
 // Tolerances and structure
-fit_clearance = (1/16) * 25.4; // 1.5875 mm per side
-wall_thickness = 4;            // 4 mm walls
+fit_clearance = (1/32) * 25.4; // 1.5875 mm per side
+wall_thickness = 0;            // 4 mm walls
 edge_fillet_radius = 2.5;      // 2.5 mm rounded edges
 
 // Configuration
 jars_per_row = 11;
-jar_spacing = 0.5 * 25.4;      // 12.7 mm (0.5") between jars
-back_wall_extension = 1.5 * 25.4; // 38.1 mm (1.5") extra depth on back
-side_extension = 0.7 * 25.4;   // 17.78 mm (0.7") extra on each side
+jar_spacing = 0.62 * 25.4;      // 12.7 mm (0.5") between jars
+row_spacing = 1.09375 * 25.4;   // mm gap between rows (depth direction)
+back_wall_extension = 0.5 * 25.4; // 38.1 mm (1.5") extra depth on back
+side_extension = jar_spacing;   // 17.78 mm (0.7") extra on each side
 num_rows = 3;                  // Number of tiered rows
 row_height_offset = 1.5 * 25.4; // 38.1 mm (1.5") elevation between rows
 
@@ -47,7 +48,7 @@ pocket_depth_dim = jar_depth + (2 * fit_clearance); // 63.5 mm
 
 // Overall base dimensions
 base_width = (jars_per_row * pocket_width) + ((jars_per_row - 1) * jar_spacing) + (2 * wall_thickness) + (2 * side_extension);
-base_depth = (num_rows * pocket_depth_dim) + wall_thickness + back_wall_extension;
+base_depth = (num_rows * pocket_depth_dim) + ((num_rows - 1) * row_spacing) + wall_thickness + back_wall_extension;
 total_height = base_height + ((num_rows - 1) * row_height_offset);
 
 // Rendering quality
@@ -72,7 +73,7 @@ module rounded_base() {
                     // Each tier is a separate block at increasing height
                     translate([
                         0,
-                        row * pocket_depth_dim,
+                        row * (pocket_depth_dim + row_spacing),
                         row * row_height_offset
                     ]) {
                         cube([
@@ -121,9 +122,9 @@ module pocket_rows() {
     for (row = [0 : num_rows - 1]) {
         for (i = [0 : jars_per_row - 1]) {
             // Each pocket starts after: side_extension + wall + (i * (pocket_width + spacing))
-            x_pos = side_extension + wall_thickness + (i * (pocket_width + jar_spacing));
+            x_pos = side_extension + wall_thickness - edge_fillet_radius + (i * (pocket_width + jar_spacing));
             // Each row is positioned further back
-            y_pos = wall_thickness + (row * pocket_depth_dim);
+            y_pos = wall_thickness + (row * (pocket_depth_dim + row_spacing));
             // Each row is elevated higher
             z_pos = edge_fillet_radius + (row * row_height_offset);
 
