@@ -17,34 +17,36 @@
 // PARAMETERS - All dimensions in millimeters
 // ============================================
 
-// Jar specifications (converted from inches)
-jar_width = 2.375 * 25.4;      // 60.325 mm
-jar_depth = 2.375 * 25.4;      // 60.325 mm
-jar_height = 5 * 25.4;         // 127 mm
+// Jar specifications
+jar_width = 2.375 * 25.4;           // 60.325 mm
+jar_depth = 2.375 * 25.4;           // 60.325 mm
+jar_height = 5 * 25.4;              // 127 mm
 
 // Base dimensions
-base_height = 1 * 25.4;        // 50.8 mm
-pocket_depth_back = 1 * 25.4;  // 50.8 mm (back and sides)
-pocket_depth_front = 0.5 * 25.4; // 25.4 mm (front wall is 1" tall)
-pocket_floor_depth = 0.875 * 25.4; // 22.225 mm (jar sits down)
+base_height = 1 * 25.4;             // 25.4 mm
+pocket_depth_back = 1 * 25.4;       // 25.4 mm
+pocket_depth_front = 0.5 * 25.4;    // 12.7 mm
+pocket_floor_depth = 0.875 * 25.4;  // 22.225 mm
 
 // Tolerances and structure
-fit_clearance = (1/32) * 25.4; // 1.5875 mm per side
-wall_thickness = 0;            // 4 mm walls
-edge_fillet_radius = 2.5;      // 2.5 mm rounded edges
+fit_clearance = (1/32) * 25.4;      // 0.794 mm per side
+wall_thickness = 0;                 // mm
+edge_fillet_radius = 2.5;           // mm
 
 // Configuration
 jars_per_row = 11;
-jar_spacing = 0.62 * 25.4;      // 12.7 mm (0.5") between jars
-row_spacing = 1.09375 * 25.4;   // mm gap between rows (depth direction)
-back_wall_extension = 0.5 * 25.4; // 38.1 mm (1.5") extra depth on back
-side_extension = jar_spacing;   // 17.78 mm (0.7") extra on each side
-num_rows = 3;                  // Number of tiered rows
-row_height_offset = 1.5 * 25.4; // 38.1 mm (1.5") elevation between rows
+jar_spacing = 0.62 * 25.4;          // 15.748 mm
+row_spacing = 1.09375 * 25.4;       // 27.781 mm
+num_columns = 3;
+column_width = 3 * 25.4;            // 76.2 mm
+back_wall_extension = 0.5 * 25.4;   // 12.7 mm
+side_extension = jar_spacing;
+num_rows = 3;
+row_height_offset = 1.5 * 25.4;     // 38.1 mm
 
 // Calculated dimensions
-pocket_width = jar_width + (2 * fit_clearance);  // 63.5 mm
-pocket_depth_dim = jar_depth + (2 * fit_clearance); // 63.5 mm
+pocket_width = jar_width + (2 * fit_clearance);     // 61.9125 mm
+pocket_depth_dim = jar_depth + (2 * fit_clearance); // 61.9125 mm
 
 // Overall base dimensions
 base_width = (jars_per_row * pocket_width) + ((jars_per_row - 1) * jar_spacing) + (2 * wall_thickness) + (2 * side_extension);
@@ -81,6 +83,21 @@ module rounded_base() {
                             pocket_depth_dim + wall_thickness + (row == num_rows - 1 ? back_wall_extension : 0),
                             base_height - edge_fillet_radius
                         ]);
+                    }
+                    // Columns supporting elevated rows down to z=0,
+                    // extending back through the gap to connect to the previous row
+                    if (row > 0) {
+                        inner_w = base_width - (2 * edge_fillet_radius);
+                        y_col_start = (row - 1) * (pocket_depth_dim + row_spacing) + pocket_depth_dim;
+                        col_depth = row_spacing + pocket_depth_dim + (row == num_rows - 1 ? back_wall_extension : 0);
+                        for (c = [0 : num_columns - 1]) {
+                            x_pos = (num_columns > 1)
+                                ? (inner_w - column_width) * c / (num_columns - 1)
+                                : inner_w / 2 - column_width / 2;
+                            translate([x_pos, y_col_start, 0]) {
+                                cube([column_width, col_depth, row * row_height_offset]);
+                            }
+                        }
                     }
                 }
             }
